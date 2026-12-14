@@ -1,0 +1,20 @@
+# Rust
+/target/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+
+# Local data and scratch
+/data/
+.env
+.scratch/
+Playwright/
+.screenshots/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
