@@ -52,6 +52,7 @@ export interface Process {
   minWeekday: number
   minWeekend: number
   minHoliday: number
+  shift: 'morning' | 'general' | 'evening' | null
 }
 
 export interface Assignment {

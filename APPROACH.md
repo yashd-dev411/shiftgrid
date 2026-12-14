@@ -19,7 +19,7 @@ The UI never derives coverage on its own; it renders what the backend's validato
 
 ## Scheduling
 
-A weighted greedy fill per day and process, with hard eligibility (alignment, availability, rest, one assignment/day) and soft scoring (fairness, protected offs, preference, streak, relief priority, generic cover, history). Three strategies change the weights, not the code path, which keeps behaviour explainable: a manager can say "protect offs" and know exactly what will be sacrificed.
+A weighted greedy fill per day and process, with hard eligibility (alignment, availability, rest, one assignment/day) and soft scoring (fairness, protected offs, preference, streak, relief priority, generic cover, history). Three strategies change the weights, not the code path, which keeps behaviour explainable: a manager can say "protect offs" and know exactly what will be sacrificed. A bounded single-swap local-search pass runs after the fill and closes gaps that greedy leaves where one swap is legal.
 
 Greedy is the right trade-off at this size: 38 agents × 37 processes × 31 days is small, results are instant, and every assignment can be explained. A global optimiser would improve fairness marginally at the cost of opacity and runtime; the README's scale answer describes that migration.
 
@@ -33,8 +33,8 @@ Manual edits and repair both end with the same validator. Repair re-runs the fil
 - **SQLite vs Postgres** — zero-setup single binary for the assessment; the store is isolated so the swap is local to `store.rs`.
 - **No auth vs RBAC** — the role switcher demonstrates the approval workflow; real identities are the first post-assessment addition.
 - **Deterministic explanations vs LLM** — no external key or latency, and the explanation is always reproducible; the endpoint shape allows an LLM to replace the text layer without touching scheduling.
-- **Rule-based conflict detection** — coverage, leave, rest, holiday and off rules are checkable and testable; "incompatible shifts" is limited to one shift per day because shifts are day-level labels in this model.
+- **Rule-based conflict detection** — coverage, leave, rest, holiday and off rules are checkable and testable. Shift compatibility is modelled as an optional per-process window (morning, general, evening) compared with each person's own shift; it is not an hour-precise overlap check, so two processes on the same window cannot conflict with each other.
 
 ## Verification
 
-`cargo test` covers the engine's constraint and validation paths (10 tests). The frontend is checked by `tsc -b`, the Vite production build, `oxlint` (0 errors) and an i18n checker that validates all three locales, ICU placeholders and plural categories. A fresh-database API run exercised seed → pod creation → generation → manual leave → gap issue → repair → approved leave → January generation → submit/approve/publish → insight → CSV/XLSX export (17 assertions, all passing after correcting an expected entry count to 38 agents × 31 days).
+`cargo test` covers the engine's constraint and validation paths (10 unit tests, including the process shift-window rule), plus 11 API contract tests and 6 store contract tests running against a real temporary SQLite database. The frontend is checked by `tsc -b`, the Vite production build, `oxlint` (0 errors) and an i18n checker that validates all three locales, ICU placeholders and plural categories. A fresh-database API run exercised seed → pod creation → generation → manual leave → gap issue → repair → approved leave → January generation → submit/approve/publish → insight → CSV/XLSX export (17 assertions, all passing after correcting an expected entry count to 38 agents × 31 days).

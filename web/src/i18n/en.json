@@ -369,6 +369,8 @@
   "setup.employee": "Person",
   "setup.addBrand": "Add brand",
   "setup.addProcess": "Add process",
+  "setup.shiftWindow": "Shift window",
+  "setup.shiftAny": "Any shift",
   "setup.addOverride": "Add peak day",
   "setup.addHoliday": "Add holiday",
   "setup.addLeave": "Add leave",

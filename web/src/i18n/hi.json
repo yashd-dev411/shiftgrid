@@ -369,6 +369,8 @@
   "setup.employee": "व्यक्ति",
   "setup.addBrand": "ब्रांड जोड़ें",
   "setup.addProcess": "प्रक्रिया जोड़ें",
+  "setup.shiftWindow": "शिफ्ट विंडो",
+  "setup.shiftAny": "कोई भी शिफ्ट",
   "setup.addOverride": "पीक दिन जोड़ें",
   "setup.addHoliday": "छुट्टी जोड़ें",
   "setup.addLeave": "अवकाश जोड़ें",

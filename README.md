@@ -87,7 +87,7 @@ web/src/
 - `pods` (name, lead) → employees and brands belong to a pod.
 - `employees` — pod, role (`agent`, `pod_lead`, `manager`), weekly offs, preferred off day, shift, active flag.
 - `brands` — pod, colour, operating calendar (`all_days`, `except_holidays`, `weekdays`, `business_days`), minimum people per process for weekday/weekend/holiday.
-- `processes` — belong to a brand, own minimums and an operating calendar.
+- `processes` — belong to a brand, own minimums, an operating calendar and an optional shift window (`morning`, `general`, `evening`) that limits who can cover them.
 - `assignments` — employee ↔ brand, optionally narrowed to one process; `is_primary` marks the brand owner. A `NULL` process means "any process of this brand".
 - `coverage_overrides`, `holidays`, `leaves` (kind, status, note).
 - `rosters` (month, strategy, status) + `roster_entries` — one row per employee per day with status, brand, process, moved-off flag and note.
@@ -100,6 +100,7 @@ The full DDL is in `migrations/0001_init.sql`.
 The engine works day by day and process by process. For each required slot it scores every eligible employee and picks the best available one. A candidate is eligible when:
 
 - they are aligned to the brand (and to the process or the whole brand);
+- when the process declares a shift window, their own shift matches it;
 - their entry for that day is not blocked by leave, comp-off, unavailability, holiday or weekly off (weekly offs may be moved only by strategies that allow it);
 - the assignment keeps rest rules (`max_consecutive_days`, `min_rest_days_per_week`) and the monthly off-move cap;
 - the brand still needs headcount on that process for that day.
@@ -109,6 +110,8 @@ Scores combine fairness (how much the person has worked), protected-off moves (c
 - `balanced` — fairness first, modest off moves.
 - `protect_offs` — never moves a weekly off; may leave a gap instead.
 - `coverage_first` — fills coverage aggressively, allows more off moves.
+
+After the greedy fill, a bounded single-swap local-search pass re-seats a person into a slot where one swap closes a gap without breaking any rule, which catches the gaps greedy leaves behind.
 
 After generation, the validator recomputes required coverage independently from the entries and emits issues. Nothing is silently accepted: a gap is an issue on the roster.
 
@@ -207,8 +210,9 @@ Use a persistent volume for `/data` (SQLite). Set `DATABASE_PATH`, `PORT` and `W
 
 - Repository: https://github.com/yashd-dev411/shiftgrid
 - Application URL: https://shiftgrid-production.up.railway.app
-- Demo video: _to be recorded (3–5 minute walkthrough: generate, calendars, conflict, change, repair, approval, export)_
-- LinkedIn: _add your profile URL_
+- Approach note: [APPROACH.md](APPROACH.md)
+- Demo video: not included in this submission.
+- LinkedIn: _to be added by the author before sending_
 
 ## License
 

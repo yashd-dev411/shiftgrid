@@ -23,6 +23,7 @@ import type { Brand, Calendar, Holiday, Leave, Pod, Process } from '../types'
 type TabId = 'brands' | 'processes' | 'overrides' | 'holidays' | 'leave' | 'pods'
 
 const CALENDARS: Calendar[] = ['all_days', 'except_holidays', 'weekdays', 'business_days']
+const SHIFTS = ['morning', 'general', 'evening'] as const
 
 export default function SetupPage() {
   const t = useT()
@@ -253,6 +254,7 @@ const emptyProcess = (brandId: number) => ({
   name: '',
   code: '',
   calendar: '' as Calendar | '',
+  shift: null as Process['shift'],
   minWeekday: 1,
   minWeekend: 1,
   minHoliday: 0,
@@ -273,6 +275,7 @@ function ProcessesTab() {
         name: draft.name,
         code: draft.code,
         calendar: draft.calendar === '' ? null : draft.calendar,
+        shift: draft.shift,
         minWeekday: draft.minWeekday,
         minWeekend: draft.minWeekend,
         minHoliday: draft.minHoliday,
@@ -314,6 +317,7 @@ function ProcessesTab() {
                 <th>{t('brands.process')}</th>
                 <th>{t('brandScope')}</th>
                 <th>{t('brands.calendar')}</th>
+                <th>{t('setup.shiftWindow')}</th>
                 <th className="num">{t('brands.minWeekday')}</th>
                 <th className="num">{t('brands.minWeekend')}</th>
                 <th className="num">{t('brands.minHoliday')}</th>
@@ -331,6 +335,7 @@ function ProcessesTab() {
                   </td>
                   <td className="muted">{maps.brandLabel(p.brandId)}</td>
                   <td className="muted">{p.calendar ? t(`calendar.${p.calendar}`) : '—'}</td>
+                  <td className="muted">{p.shift ? t(`shift.${p.shift}`) : t('setup.shiftAny')}</td>
                   <td className="num">{p.minWeekday}</td>
                   <td className="num">{p.minWeekend}</td>
                   <td className="num">{p.minHoliday}</td>
@@ -401,6 +406,24 @@ function ProcessesTab() {
                 {CALENDARS.map((c) => (
                   <option key={c} value={c}>
                     {t(`calendar.${c}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={t('setup.shiftWindow')}>
+              <Select
+                value={draft.shift ?? ''}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    shift: (e.target.value || null) as Process['shift'],
+                  })
+                }
+              >
+                <option value="">{t('setup.shiftAny')}</option>
+                {SHIFTS.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`shift.${s}`)}
                   </option>
                 ))}
               </Select>

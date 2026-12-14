@@ -369,6 +369,8 @@
   "setup.employee": "الشخص",
   "setup.addBrand": "أضف علامة",
   "setup.addProcess": "أضف عملية",
+  "setup.shiftWindow": "نافذة المناوبة",
+  "setup.shiftAny": "أي مناوبة",
   "setup.addOverride": "أضف يوم ذروة",
   "setup.addHoliday": "أضف عطلة",
   "setup.addLeave": "أضف إجازة",
