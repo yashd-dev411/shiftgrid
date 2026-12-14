@@ -2,7 +2,7 @@
 
 ## Problem framing
 
-The assessment asks for a roster that is *correct first*: every required brand/process day covered, every exception explained. So the design separates three concerns:
+The design goal is a roster that is *correct first*: every required brand/process day covered, every exception explained. So the design separates three concerns:
 
 1. **Configuration** — who and what exists: pods, brands, processes, assignments, calendars, leaves, holidays, overrides.
 2. **Scheduling** — a deterministic engine that proposes a plan.
@@ -30,8 +30,8 @@ Manual edits and repair both end with the same validator. Repair re-runs the fil
 ## Trade-offs
 
 - **Greedy vs optimal** — speed and explainability over a few fairness points.
-- **SQLite vs Postgres** — zero-setup single binary for the assessment; the store is isolated so the swap is local to `store.rs`.
-- **No auth vs RBAC** — the role switcher demonstrates the approval workflow; real identities are the first post-assessment addition.
+- **SQLite vs Postgres** — zero-setup single binary; the store is isolated so the swap is local to `store.rs`.
+- **No auth vs RBAC** — the role switcher demonstrates the approval workflow; real identities are the first addition.
 - **Deterministic explanations vs LLM** — no external key or latency, and the explanation is always reproducible; the endpoint shape allows an LLM to replace the text layer without touching scheduling.
 - **Rule-based conflict detection** — coverage, leave, rest, holiday and off rules are checkable and testable. Shift compatibility is modelled as an optional per-process window (morning, general, evening) compared with each person's own shift; it is not an hour-precise overlap check, so two processes on the same window cannot conflict with each other.
 

@@ -558,7 +558,7 @@ async fn create_employee(
     }
     let email = body.email.unwrap_or_else(|| {
         format!(
-            "{}@datastraw.demo",
+            "{}@shiftgrid.demo",
             body.name.to_lowercase().replace(' ', ".")
         )
     });

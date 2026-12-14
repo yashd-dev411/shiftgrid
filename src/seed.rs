@@ -504,7 +504,7 @@ async fn seed(pool: &SqlitePool) -> Result<()> {
 
     for e in &employees {
         let local = e.name.to_lowercase().replace(' ', ".");
-        let email = format!("{}@datastraw.demo", local.replace("..", "."));
+        let email = format!("{}@shiftgrid.demo", local.replace("..", "."));
         let r = sqlx::query(
             "INSERT INTO employees (name, email, pod_id, role, weekly_off_days, preferred_off_day, shift, active, joined_on, hue)
              VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)",

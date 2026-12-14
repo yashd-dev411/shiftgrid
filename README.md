@@ -1,25 +1,39 @@
-# ShiftGrid — Smart Roster Management System
+<div align="center">
 
-A browser-based roster planner for the DataStraw operations team. It keeps one workspace of pods, pod leads, brands, processes, employees, assignments, calendars, leaves and coverage rules, then generates a conflict-checked monthly roster for the whole company.
+# ShiftGrid
 
-Rust backend (Axum + SQLite), React 19 + TypeScript frontend, three UI languages (English, Hindi, Arabic).
+**Monthly rosters for multi-brand operations teams — generated, checked and proven before anyone is scheduled.**
 
-## What it does
+[![Live demo](https://img.shields.io/badge/live_demo-shiftgrid.up.railway.app-6E56CF?style=flat-square&logo=railway&logoColor=white)](https://shiftgrid-production.up.railway.app)
+[![Rust](https://img.shields.io/badge/Rust-2024-000000?style=flat-square&logo=rust&logoColor=white)](Cargo.toml)
+[![React](https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react&logoColor=white)](web/package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](web/tsconfig.json)
+[![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?style=flat-square&logo=sqlite&logoColor=white)](migrations/0001_init.sql)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3DA639?style=flat-square)](LICENSE)
 
-- **One operating model** — pods, brands, processes, employees, cross-brand assignments, brand calendars, public holidays, coverage overrides, weekly offs, preferred offs, shifts, leaves and comp-offs all live in SQLite and are editable in the app.
-- **Roster generation** — pick a month and a strategy (`balanced`, `protect_offs`, `coverage_first`). The scheduler fills every required process/day, protects weekly offs where it can, and records the result as a draft.
-- **Coverage accounting** — required headcount is derived per brand, process and date from calendars, process minimums (weekday/weekend/holiday), overrides and holidays. Assigned versus required is shown for every cell.
-- **Conflict detection** — a validator re-runs after generation, repair and every manual edit. Issues carry a code, severity, affected brand/process/employee, explanation and suggested employees:
-  - `coverage_gap`, `overstaffed`
-  - `leave_conflict`, `off_assignment`, `holiday_work`, `shift_mismatch`
-  - `consecutive_days`, `no_weekly_rest`
-- **Five views** — company-wide people grid, pod filter, brand pages with processes and daily coverage, a process-level staffing grid, and an individual employee page.
-- **Change handling** — manual edits immediately show the coverage/conflict impact; `Repair roster` re-runs the scheduler over existing entries to fill the gaps it can; remaining gaps stay flagged with suggestions.
-- **Approval workflow** — draft → in review → approved → published, with an event log for published-roster edits.
-- **Exports** — CSV and real `.xlsx` (Excel) via `rust_xlsxwriter`.
-- **Alternative plans** — generate several plans for a month and compare coverage, fairness and off moves side by side.
-- **Explanations** — deterministic explanations of a conflict (why it happened, what would fix it), designed to be swapped for an LLM later.
-- **Dynamic configuration** — add brands, pods, processes, employees, assignments, holidays, overrides and leaves without code changes. An employee cannot be aligned to more than two brands.
+[**Open the app**](https://shiftgrid-production.up.railway.app) · [Approach note](APPROACH.md) · [API](#api) · [How it decides](#scheduling)
+
+</div>
+
+ShiftGrid keeps one workspace — pods, pod leads, brands, processes, employees, assignments, calendars, leaves, shifts and coverage rules — and turns it into a conflict-checked monthly roster for the whole company. Everything the scheduler enforces is visible in the app: required headcount per brand/process/day, who is assigned, what a gap costs, and why.
+
+Rust backend (Axum + SQLite) · React 19 + TypeScript frontend · English, Hindi and Arabic UI.
+
+## Highlights
+
+| | |
+| --- | --- |
+| **One operating model** | Pods, brands, processes, employees, cross-brand assignments, brand calendars, holidays, coverage overrides, weekly offs, preferred offs, shift windows, leaves and comp-offs all live in SQLite and are editable in the UI. |
+| **Roster generation** | Pick a month and a strategy (`balanced`, `protect_offs`, `coverage_first`). The scheduler fills every required process/day, protects weekly offs where it can, then a bounded local-search pass closes the gaps greedy fill leaves behind. |
+| **Coverage accounting** | Required headcount is derived per brand, process and date from calendars, process minimums (weekday/weekend/holiday), overrides and holidays. Assigned versus required is shown for every cell. |
+| **Conflict detection** | A validator re-runs after generation, repair and every manual edit. Issues carry a code, severity, brand/process/employee, an explanation and suggested people: `coverage_gap`, `overstaffed`, `leave_conflict`, `off_assignment`, `holiday_work`, `shift_mismatch`, `consecutive_days`, `no_weekly_rest`. |
+| **Five views** | Company-wide people grid, pod filter, brand pages with daily coverage, a process-level staffing grid, and an individual employee page. |
+| **Change handling** | Manual edits immediately show coverage and conflict impact; **Repair roster** re-runs the scheduler over existing entries; remaining gaps stay flagged with suggestions. |
+| **Approval workflow** | draft → in review → approved → published, with an event log for any edit after publish. |
+| **Exports** | CSV and real `.xlsx` (Excel) via `rust_xlsxwriter`. |
+| **Alternative plans** | Generate several plans for one month and compare coverage, fairness and off moves side by side. |
+| **Explanations** | Deterministic, plain-language explanations of a conflict — why it happened and what would fix it — designed to be swapped for an LLM later. |
+| **Dynamic configuration** | Add brands, pods, processes, employees, assignments, holidays, overrides and leaves without code changes. An employee cannot be aligned to more than two brands. |
 
 ## Quick start
 
@@ -37,18 +51,18 @@ cp .env.example .env   # optional; defaults work
 cargo run
 ```
 
-Open http://localhost:8787. On first start the database is created at `data/roster.db` and seeded with the demo workspace (43 people, 38 rostered agents, 4 pods, 23 brands, 37 processes).
+Open [http://localhost:8787](http://localhost:8787). On first start the database is created at `data/roster.db` and seeded with the demo workspace (43 people, 38 rostered agents, 4 pods, 23 brands, 37 processes).
 
 Development with hot reload: run `npm run dev` in `web/` (Vite, port 5173) and `cargo run` separately. Set `WEB_DIR` if the built frontend lives elsewhere.
 
 ### Environment
 
-| Variable        | Default          | Purpose                                                        |
-| --------------- | ---------------- | -------------------------------------------------------------- |
-| `PORT`          | `8787`           | HTTP port (API + static frontend)                              |
-| `DATABASE_PATH` | `data/roster.db` | SQLite file; parent directory is created on start              |
-| `WEB_DIR`       | `web/dist`       | Directory containing the built SPA (`index.html` + assets)     |
-| `RUST_LOG`      | `shiftgrid=info` | Tracing filter                                                 |
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8787` | HTTP port (API + static frontend) |
+| `DATABASE_PATH` | `data/roster.db` | SQLite file; parent directory is created on start |
+| `WEB_DIR` | `web/dist` | Directory containing the built SPA (`index.html` + assets) |
+| `RUST_LOG` | `shiftgrid=info` | Tracing filter |
 
 SQLite runs in WAL mode. The app is single-process by design; nothing else is required.
 
@@ -95,7 +109,7 @@ web/src/
 
 The full DDL is in `migrations/0001_init.sql`.
 
-### Scheduling
+## Scheduling
 
 The engine works day by day and process by process. For each required slot it scores every eligible employee and picks the best available one. A candidate is eligible when:
 
@@ -115,7 +129,7 @@ After the greedy fill, a bounded single-swap local-search pass re-seats a person
 
 After generation, the validator recomputes required coverage independently from the entries and emits issues. Nothing is silently accepted: a gap is an issue on the roster.
 
-### Demo dataset
+## Demo dataset
 
 23 brands across 4 pods, 37 processes, 43 people (38 agents + 4 pod leads + 1 operations manager).
 
@@ -145,9 +159,9 @@ POST   /api/insights                {rosterId, issueId}
 
 Configuration endpoints exist for employees, pods, brands, processes, assignments, overrides, holidays and leaves. See `src/api.rs` for the full router.
 
-## Tell Us How You Think
+## Design decisions
 
-**1. How did you model employees, brands, processes, pods and their relationships?**
+**1. How are employees, brands, processes, pods and their relationships modelled?**
 Pods are the organisational unit: each has a lead, and both employees and brands point at a pod. A brand owns processes and carries its own operating calendar plus weekday/weekend/holiday minimums, because "how many people does this brand need" is a brand decision while "how many people does this queue need" is a process decision. The join between people and work is `assignments`, which can point at a brand alone (owner of every process) or at a brand + process (specialist). That one table covers single-owner brands, specialists and cross-brand relief without special cases. Rosters store one entry per employee per day, so "assigned to two processes in a day" is impossible by construction; the validator still checks for overlaps against leave and rest rules.
 
 **2. How does generation decide whether the roster satisfies the constraints?**
@@ -157,7 +171,7 @@ Generation is a weighted greedy fill: for each date, each brand, each process, i
 A single-resource brand has one assignment with `process_id = NULL`: that person is eligible for every process and is the accountable owner. A multi-employee brand has several assignments, usually to different processes, plus at least one generic owner so the brand is never dependent on one queue. The UI labels the owner and displays the full team. Relief floaters are deliberately capped at two brands, so "cover" never turns into an unmanageable portfolio. The seed demonstrates 19 single-owner brands and 4 multi-person brands: two all-day flagships with two CS seats plus ACC and NDR, and two business-day brands with separate CS and Retention processes.
 
 **4. What happens when the only person on a brand is unavailable?**
-Their day is blocked by leave and the engine cannot fill the process from the brand's own team. The roster records a `coverage_gap` at critical severity with the brand, process, date and shortfall, plus suggested employees (aligned relief first, then eligible people who could be borrowed). `Repair roster` re-runs the scheduler over the existing plan and fills what it can; if every candidate is already working or off, the gap remains visible for the manager, who can reassign a person from Setup / Roster and repair again. The app never hides a gap by silently lowering the requirement.
+Their day is blocked by leave and the engine cannot fill the process from the brand's own team. The roster records a `coverage_gap` at critical severity with the brand, process, date and shortfall, plus suggested employees (aligned relief first, then eligible people who could be borrowed). **Repair roster** re-runs the scheduler over the existing plan and fills what it can; if every candidate is already working or off, the gap remains visible for the manager, who can reassign a person from Setup / Roster and repair again. The app never hides a gap by silently lowering the requirement.
 
 **5. Conflicting requirements or insufficient staffing?**
 Hard constraints produce issues, not exceptions: leave/comp-off conflicts, holiday work, double duty across processes, too many consecutive days, missing weekly rest, overstaffing and coverage gaps. Soft preferences (preferred off day, fair distribution) influence the score but never block a legal plan. Issues carry severity (critical / warning / info), a plain-language explanation and suggested resources. The Conflicts page groups them, and the Plan page shows the same issues next to the grid. A plan with critical issues can be saved as a draft for review but the UI keeps the shortfall visible; publishing is an explicit human decision.
@@ -166,7 +180,7 @@ Hard constraints produce issues, not exceptions: leave/comp-off conflicts, holid
 Automated: coverage derivation, generation, validation, repair, fairness accounting, export, the event log and the first-pass explanation of a conflict. Human: leave approval, plan selection between alternatives, approval/publish, and any conflict the scheduler cannot resolve without breaking a hard rule. The reason is accountability: a roster is a commitment to clients, so the tool proposes and proves, while the operations manager owns the final call.
 
 **7. Doubling the team and brand count?**
-The current engine is in-memory and single-node, fine for 38 agents and 37 processes. At double size I would move SQLite to Postgres, generate per pod in parallel, add indexes on entries (roster, date, employee), and replace the greedy scorer with a CP-SAT/ILP model for global optimality on fairness and off moves. I would also add background jobs (generation queue), pagination/virtualised grids, and role-based access so pod leads can only edit their pod. The APIs already isolate generation and validation, so the swap would not touch the UI contract.
+The current engine is in-memory and single-node, fine for 38 agents and 37 processes. At double size the plan is: move SQLite to Postgres, generate per pod in parallel, add indexes on entries (roster, date, employee), and replace the greedy scorer with a CP-SAT/ILP model for global optimality on fairness and off moves. Then background jobs (generation queue), pagination/virtualised grids, and role-based access so pod leads can only edit their pod. The APIs already isolate generation and validation, so the swap would not touch the UI contract.
 
 **8. One more week — what first?**
 First, an end-to-end scenario suite (availability change → regenerate → approval) with property tests that coverage never drops silently. Second, auth and RBAC, because "self-service leave" only makes sense with real identities. Third, a what-if simulator showing coverage and fairness before a manager commits a change. Performance and an LLM-written explanation layer come after those, not before.
@@ -206,14 +220,6 @@ docker run -p 8787:8787 -v shiftgrid-data:/data shiftgrid
 
 Use a persistent volume for `/data` (SQLite). Set `DATABASE_PATH`, `PORT` and `WEB_DIR` as needed. Note: Railway rejects a Dockerfile `VOLUME` instruction, so the mount is declared on the platform instead.
 
-## Submission
-
-- Repository: https://github.com/yashd-dev411/shiftgrid
-- Application URL: https://shiftgrid-production.up.railway.app
-- Approach note: [APPROACH.md](APPROACH.md)
-- Demo video: not included in this submission.
-- LinkedIn: _to be added by the author before sending_
-
 ## License
 
-Assessment submission — not for redistribution.
+[MIT](LICENSE) © ShiftGrid contributors.
