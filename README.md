@@ -182,7 +182,7 @@ First, an end-to-end scenario suite (availability change → regenerate → appr
 
 Live on Railway: **https://shiftgrid-production.up.railway.app**
 
-Railway builds the repository's `Dockerfile` (Node stage builds the SPA, Rust stage builds the release binary, final Debian-slim stage runs as a non-root user), mounts a volume at `/data` for SQLite, and health-checks `/api/health` on every deploy. `railway.json` pins the builder and the health check; no secrets are baked into the image.
+Railway builds the repository's `Dockerfile` (Node stage builds the SPA, Rust stage builds the release binary, final Debian-slim stage serves it), mounts a volume at `/data` for SQLite, and health-checks `/api/health` on every deploy. `railway.json` pins the builder and the health check; no secrets are baked into the image. The container runs as root because Railway mounts the data volume root-owned and the SQLite file must be writable; the build stages are pinned by tag (`node:22-alpine`, `rust:1.99-bookworm`, `debian:bookworm-slim`).
 
 | Setting | Value |
 | --- | --- |
