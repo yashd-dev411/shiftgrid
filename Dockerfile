@@ -27,6 +27,5 @@ ENV PORT=8787 \
     WEB_DIR=/app/web/dist \
     DATABASE_PATH=/data/roster.db \
     RUST_LOG=shiftgrid=info
-VOLUME ["/data"]
 EXPOSE 8787
 CMD ["shiftgrid"]
