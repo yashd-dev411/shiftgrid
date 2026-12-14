@@ -23,7 +23,7 @@ Rust backend (Axum + SQLite), React 19 + TypeScript frontend, three UI languages
 
 ## Quick start
 
-Requirements: Rust 1.85+ (edition 2024), Node 20.19+ / 22.12+, npm.
+Requirements: Rust 1.94+ (edition 2024; `sqlx 0.9` sets the floor), Node 20.19+ / 22.12+, npm.
 
 ```bash
 # 1. frontend
@@ -180,19 +180,34 @@ First, an end-to-end scenario suite (availability change → regenerate → appr
 
 ## Deployment
 
-Not deployed yet. The server is a single binary that serves both the API and the SPA, so any container host works:
+Live on Railway: **https://shiftgrid-production.up.railway.app**
+
+Railway builds the repository's `Dockerfile` (Node stage builds the SPA, Rust stage builds the release binary, final Debian-slim stage runs as a non-root user), mounts a volume at `/data` for SQLite, and health-checks `/api/health` on every deploy. `railway.json` pins the builder and the health check; no secrets are baked into the image.
+
+| Setting | Value |
+| --- | --- |
+| `PORT` | `8080` (Railway domain targets it) |
+| `DATABASE_PATH` | `/data/roster.db` (volume mount) |
+| `WEB_DIR` | `/app/web/dist` |
+| `RUST_LOG` | `shiftgrid=info,tower_http=warn` |
+| Health check | `GET /api/health` |
+
+Rollback: Railway keeps every previous deployment — open the service's deployments list and redeploy the last good build (or `railway rollback`). The volume is untouched by a redeploy, so roster data survives. Schema changes are forward-only sqlx migrations; a rollback needs the older binary to tolerate any newer columns, so keep migrations additive.
+
+Running the container yourself:
 
 ```bash
 docker build -t shiftgrid .
 docker run -p 8787:8787 -v shiftgrid-data:/data shiftgrid
 ```
 
-Use a persistent volume for `/data` (SQLite). Set `DATABASE_PATH`, `PORT` and `WEB_DIR` as needed. The Dockerfile is provided but has not been built in this environment.
+Use a persistent volume for `/data` (SQLite). Set `DATABASE_PATH`, `PORT` and `WEB_DIR` as needed. Note: Railway rejects a Dockerfile `VOLUME` instruction, so the mount is declared on the platform instead.
 
-## Submission placeholders
+## Submission
 
-- Application URL: _add after deployment_
-- Demo video: _3–5 minute walkthrough: generate, calendars, conflict, change, repair, approval, export_
+- Repository: https://github.com/yashd-dev411/shiftgrid
+- Application URL: https://shiftgrid-production.up.railway.app
+- Demo video: _to be recorded (3–5 minute walkthrough: generate, calendars, conflict, change, repair, approval, export)_
 - LinkedIn: _add your profile URL_
 
 ## License

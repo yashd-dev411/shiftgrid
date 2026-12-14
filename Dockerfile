@@ -7,7 +7,7 @@ COPY web/ ./
 RUN npm run build
 
 # --- backend ----------------------------------------------------------------
-FROM rust:1.88-bookworm AS api
+FROM rust:1.99-bookworm AS api
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY migrations ./migrations
