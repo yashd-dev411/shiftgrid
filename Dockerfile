@@ -26,6 +26,7 @@ RUN mkdir -p /data
 ENV PORT=8787 \
     WEB_DIR=/app/web/dist \
     DATABASE_PATH=/data/roster.db \
+    DEMO_RESET=1 \
     RUST_LOG=shiftgrid=info
 EXPOSE 8787
 CMD ["shiftgrid"]

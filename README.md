@@ -62,6 +62,7 @@ Development with hot reload: run `npm run dev` in `web/` (Vite, port 5173) and `
 | `PORT` | `8787` | HTTP port (API + static frontend) |
 | `DATABASE_PATH` | `data/roster.db` | SQLite file; parent directory is created on start |
 | `WEB_DIR` | `web/dist` | Directory containing the built SPA (`index.html` + assets) |
+| `DEMO_RESET` | off | `1` wipes and reseeds the workspace on every page load (the deployed demo runs this way) |
 | `RUST_LOG` | `shiftgrid=info` | Tracing filter |
 
 SQLite runs in WAL mode. The app is single-process by design; nothing else is required.
@@ -69,7 +70,7 @@ SQLite runs in WAL mode. The app is single-process by design; nothing else is re
 ## Checks
 
 ```bash
-cargo test                              # 10 engine unit tests + 17 integration tests (api + store)
+cargo test                              # 10 engine unit tests + 18 integration tests (api + store)
 cd web && npm run build                 # TypeScript project build + production bundle
 cd web && npm run lint                  # oxlint: 0 errors
 cd web && npm run i18n:check            # en/hi/ar keys, ICU placeholders and plural categories
@@ -139,6 +140,10 @@ After generation, the validator recomputes required coverage independently from 
 - Mixed calendars: 2 brands operate all days, 18 weekdays, 3 business days; 9 public holidays, 4 peak coverage overrides and 10 leaves (9 approved, 1 pending — planned, sick, comp-off and unavailable).
 - Managers and pod leads are not rostered; the grid contains the 38 agents.
 
+### Demo mode
+
+The deployed demo runs with `DEMO_RESET=1`: on every page load the SPA calls `POST /api/demo/reset`, which wipes the workspace and reseeds it before the app renders. Clicks, edits, approvals and generated plans are stored normally while you browse, and a refresh puts everything back to the seeded state. Leave the flag off (the default for `cargo run`) to keep changes between restarts.
+
 ## API
 
 All JSON, camelCase. `GET /api/org` returns the whole workspace. Roster endpoints:
@@ -155,6 +160,8 @@ GET    /api/rosters/compare?month=YYYY-MM        (plans for the month)
 GET    /api/rosters/compare?a={rosterId}&b={rosterId}   (detailed diff)
 GET    /api/rosters/{id}/export?format=csv|xlsx
 POST   /api/insights                {rosterId, issueId}
+GET    /api/config                  {demoReset}
+POST   /api/demo/reset              wipes and reseeds (403 unless DEMO_RESET=1)
 ```
 
 Configuration endpoints exist for employees, pods, brands, processes, assignments, overrides, holidays and leaves. See `src/api.rs` for the full router.

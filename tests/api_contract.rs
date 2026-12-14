@@ -335,3 +335,33 @@ async fn unknown_rosters_are_404() {
 
     app.cleanup().await;
 }
+
+#[tokio::test]
+async fn demo_reset_is_guarded_and_restores_the_seeded_workspace() {
+    let closed = TestApp::new().await;
+    assert_eq!(closed.get("/api/config").await.json()["demoReset"], false);
+    let refused = closed.post("/api/demo/reset", json!({})).await;
+    assert_eq!(refused.status, StatusCode::FORBIDDEN);
+    closed.cleanup().await;
+
+    let app = TestApp::new().await.with_demo_reset().await;
+    assert_eq!(app.get("/api/config").await.json()["demoReset"], true);
+
+    app.exec("DELETE FROM employees WHERE id = (SELECT MAX(id) FROM employees)")
+        .await;
+    assert_eq!(app.scalar_i64("SELECT COUNT(*) FROM employees").await, 4);
+
+    let reset = app.post("/api/demo/reset", json!({})).await;
+    assert_eq!(reset.status, StatusCode::OK, "{}", reset.text());
+    assert_eq!(reset.json()["ok"], true);
+
+    let employees = app.scalar_i64("SELECT COUNT(*) FROM employees").await;
+    assert_eq!(employees, 43, "reset reseeds the full demo org");
+    assert_eq!(app.scalar_i64("SELECT COUNT(*) FROM brands").await, 23);
+    assert_eq!(app.scalar_i64("SELECT COUNT(*) FROM rosters").await, 4);
+
+    let id = generate(&app).await;
+    assert!(id > 4, "plan ids restart from the seed, not the deleted rows");
+
+    app.cleanup().await;
+}

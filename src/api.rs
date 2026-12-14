@@ -19,6 +19,7 @@ use tower_http::trace::TraceLayer;
 pub struct AppState {
     pub pool: SqlitePool,
     pub web_dir: String,
+    pub demo_reset: bool,
 }
 
 struct ApiError {
@@ -82,6 +83,8 @@ async fn actor(state: &AppState, headers: &HeaderMap) -> (String, String) {
 pub fn router(state: AppState) -> Router {
     let api = Router::new()
         .route("/health", get(health))
+        .route("/config", get(get_config))
+        .route("/demo/reset", post(demo_reset))
         .route("/org", get(get_org))
         .route("/events", get(get_events))
         .route("/rosters", get(list_rosters))
@@ -123,6 +126,22 @@ pub fn router(state: AppState) -> Router {
 }
 
 async fn health(State(state): State<AppState>) -> ApiResult<Json<Value>> {
+    let agents = store::count_rows(&state.pool, "employees").await?;
+    Ok(Json(json!({ "ok": true, "employees": agents })))
+}
+
+async fn get_config(State(state): State<AppState>) -> Json<Value> {
+    Json(json!({ "demoReset": state.demo_reset }))
+}
+
+async fn demo_reset(State(state): State<AppState>) -> ApiResult<Json<Value>> {
+    if !state.demo_reset {
+        return Err(ApiError::new(
+            StatusCode::FORBIDDEN,
+            "demo reset is disabled; start the server with DEMO_RESET=1",
+        ));
+    }
+    crate::seed::reseed(&state.pool).await?;
     let agents = store::count_rows(&state.pool, "employees").await?;
     Ok(Json(json!({ "ok": true, "employees": agents })))
 }

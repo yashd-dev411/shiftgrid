@@ -89,9 +89,19 @@ impl TestApp {
         let router = router(AppState {
             pool: test.pool.clone(),
             web_dir: "web/dist".into(),
+            demo_reset: false,
         });
         test.router = router;
         test
+    }
+
+    pub async fn with_demo_reset(mut self) -> Self {
+        self.router = router(AppState {
+            pool: self.pool.clone(),
+            web_dir: "web/dist".into(),
+            demo_reset: true,
+        });
+        self
     }
 
     pub async fn exec(&self, sql: &str) {

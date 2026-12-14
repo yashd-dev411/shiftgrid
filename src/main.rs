@@ -22,9 +22,16 @@ async fn main() -> Result<()> {
         tracing::info!("seeded the demo workspace");
     }
     let web = env::var("WEB_DIR").unwrap_or_else(|_| "web/dist".into());
+    let demo_reset = env::var("DEMO_RESET")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    if demo_reset {
+        tracing::info!("demo mode: every page load resets the workspace");
+    }
     let app = router(AppState {
         pool,
         web_dir: web,
+        demo_reset,
     });
     let port: u16 = env::var("PORT")
         .ok()

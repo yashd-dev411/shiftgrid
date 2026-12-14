@@ -112,6 +112,30 @@ pub async fn seed_if_empty(pool: &SqlitePool) -> Result<bool> {
     Ok(true)
 }
 
+pub const TABLES: [&str; 11] = [
+    "entries",
+    "events",
+    "rosters",
+    "leaves",
+    "holidays",
+    "coverage_overrides",
+    "assignments",
+    "processes",
+    "brands",
+    "employees",
+    "pods",
+];
+
+pub async fn reseed(pool: &SqlitePool) -> Result<()> {
+    for table in TABLES {
+        sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {table}")))
+            .execute(pool)
+            .await?;
+    }
+    let _ = sqlx::query("DELETE FROM sqlite_sequence").execute(pool).await;
+    seed(pool).await
+}
+
 async fn seed(pool: &SqlitePool) -> Result<()> {
     // ---- Pods -----------------------------------------------------------
     let pods = [
